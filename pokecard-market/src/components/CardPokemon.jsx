@@ -1,6 +1,12 @@
 function CardPokemon({ carta, onComprar }) {
   return (
-    <article className={`card ${carta.comprado ? "comprada" : ""}`}>
+    <article className={`card ${carta.comprado ? "comprada" : "bloqueada"}`}>
+      {!carta.comprado && (
+        <div className="candado-overlay">
+          <span>🔒</span>
+        </div>
+      )}
+
       <div className="card-top">
         <span className="badge-coleccionable">Coleccionable</span>
         <span className="badge-tipo">{carta.tipo}</span>

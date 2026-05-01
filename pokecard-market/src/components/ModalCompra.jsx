@@ -1,4 +1,8 @@
-import { PayPalButtons, usePayPalScriptReducer } from "@paypal/react-paypal-js";
+import {
+  PayPalButtons,
+  FUNDING,
+  usePayPalScriptReducer,
+} from "@paypal/react-paypal-js";
 
 function ModalCompra({ carta, onCerrar, onCompraExitosa, onMensaje }) {
   const [{ isPending, isRejected }] = usePayPalScriptReducer();
@@ -17,8 +21,8 @@ function ModalCompra({ carta, onCerrar, onCompraExitosa, onMensaje }) {
         <h3>${carta.precio}</h3>
 
         <p className="texto-modal">
-          Para desbloquear esta carta, completá el pago de prueba con PayPal
-          Sandbox.
+          Para desbloquear esta carta, iniciá sesión y aprobá el pago con
+          PayPal Sandbox.
         </p>
 
         <div className="paypal-box">
@@ -26,12 +30,13 @@ function ModalCompra({ carta, onCerrar, onCompraExitosa, onMensaje }) {
 
           {isRejected && (
             <p className="paypal-error">
-              PayPal no cargó. Revisá el Client ID o probá abrir en incógnito.
+              PayPal no cargó. Revisá el Client ID Sandbox.
             </p>
           )}
 
           {!isPending && !isRejected && (
             <PayPalButtons
+              fundingSource={FUNDING.PAYPAL}
               style={{
                 layout: "vertical",
                 color: "gold",
@@ -41,6 +46,7 @@ function ModalCompra({ carta, onCerrar, onCompraExitosa, onMensaje }) {
               forceReRender={[carta.id, carta.precio]}
               createOrder={(data, actions) => {
                 return actions.order.create({
+                  intent: "AUTHORIZE",
                   purchase_units: [
                     {
                       description: `Compra de carta ${carta.nombre}`,
@@ -52,13 +58,14 @@ function ModalCompra({ carta, onCerrar, onCompraExitosa, onMensaje }) {
                   ],
                 });
               }}
-              onApprove={async (data, actions) => {
-                try {
-                  await actions.order.capture();
+              onApprove={async (data) => {
+                console.log("PAGO APROBADO PAYPAL:", data);
+
+                if (data.orderID && data.payerID) {
                   onCompraExitosa(carta.id);
-                } catch (error) {
-                  console.error(error);
-                  onMensaje("Error al capturar el pago.");
+                } else {
+                  onMensaje("El pago no fue aprobado correctamente.");
+                  onCerrar();
                 }
               }}
               onCancel={() => {
@@ -66,7 +73,7 @@ function ModalCompra({ carta, onCerrar, onCompraExitosa, onMensaje }) {
                 onCerrar();
               }}
               onError={(error) => {
-                console.error(error);
+                console.error("ERROR PAYPAL:", error);
                 onMensaje("Ocurrió un error con PayPal.");
                 onCerrar();
               }}
