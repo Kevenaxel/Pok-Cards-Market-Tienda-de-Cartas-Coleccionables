@@ -40,7 +40,13 @@ El proyecto permite explorar, visualizar y comprar cartas digitales coleccionabl
 
 ## Credenciales Para Pagos
 sb-hlzyd50802534@personal.example.com
+
+Contrasenia
 ae'&2Ax*
+
+
+Visualizar Pokedex
+https://pok-cards-market-tienda-de-cartas-c.vercel.app/
 
 ```txt
 pokecard-market/
